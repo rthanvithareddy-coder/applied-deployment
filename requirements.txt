@@ -1,4 +1,6 @@
-streamlit
-numpy
-matplotlib
-pillow
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+numpy>=1.26.0
+pillow>=10.0.0
+python-multipart>=0.0.9
+httpx2>=2.17.0

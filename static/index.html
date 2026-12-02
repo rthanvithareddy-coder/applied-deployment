@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Image Pattern Analysis Using Fourier Series Approximation</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="brand" data-nav="home" role="button" tabindex="0">
+        <svg class="brand-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#brandGrad)" fill-opacity="0.18" stroke="url(#brandGrad)" stroke-width="1.5"/>
+          <path d="M7 20C10 10 13 10 16 20C19 30 22 30 25 20C28 10 31 10 33 20" stroke="#22D3EE" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M7 20C11 15 15 25 20 20C25 15 29 25 33 20" stroke="#8B5CF6" stroke-width="1.6" stroke-dasharray="2 2" stroke-linecap="round"/>
+          <defs>
+            <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40">
+              <stop offset="0%" stop-color="#3B82F6"/>
+              <stop offset="100%" stop-color="#8B5CF6"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div>
+          <div class="brand-title">Fourier Vision Lab</div>
+          <div class="brand-sub">Classical Fourier Series Platform</div>
+        </div>
+      </div>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-page="home">Home Dashboard</button>
+        <button class="nav-btn" data-page="app1">Pattern Approximation</button>
+        <button class="nav-btn" data-page="app2">Texture Analysis</button>
+        <button class="nav-btn" data-page="app3">Image Enhancement</button>
+        <button class="nav-btn" data-page="theory">Mathematical Theory</button>
+        <button class="nav-btn" data-page="how">How It Works</button>
+        <button class="nav-btn" data-page="about">About &amp; History</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Global Error Banner -->
+    <div id="globalAlert" class="alert hidden" role="alert">
+      <span id="globalAlertText"></span>
+      <button id="globalAlertClose" class="alert-close" aria-label="Dismiss">&times;</button>
+    </div>
+
+    <!-- ==================== PAGE: HOME DASHBOARD ==================== -->
+    <section id="page-home" class="page active">
+      <div class="hero-card">
+        <div class="badge">APPLIED MATHEMATICS &amp; IMAGE SIGNAL PROCESSING</div>
+        <h1>Image Pattern Analysis Using Fourier Series Approximation</h1>
+        <p class="hero-desc">
+          An interactive computational platform demonstrating how digital grayscale images and repeating textures
+          are represented, analyzed, and smoothed using classical sine and cosine <strong>Fourier Series</strong>
+          computed strictly via direct numerical integration — with <strong>no FFT, DFT, DCT, OpenCV, or Machine Learning</strong>.
+        </p>
+        <div class="hero-actions">
+          <button class="btn btn-primary" data-jump="app1">Start Analysis (App 1)</button>
+          <button class="btn btn-secondary" data-jump="theory">Explore Mathematical Theory</button>
+        </div>
+      </div>
+
+      <div class="grid-2 hero-split">
+        <div class="glass-card">
+          <div class="card-kicker">CLASSICAL EXPANSION</div>
+          <h2>Core Mathematical Formulation</h2>
+          <p class="muted">
+            Every 1-D row or column of length <code>M</code> is mapped onto the periodic domain
+            <code>[-&pi;, &pi;)</code> and approximated by <code>N</code> sine and cosine harmonics:
+          </p>
+          <div class="math-box" data-latex="f(x) \approx \frac{a_0}{2} + \sum_{n=1}^{N} \left[ a_n \cos(nx) + b_n \sin(nx) \right]">
+            f(x) &approx; a&#8320;/2 + &Sigma;<sub>n=1..N</sub> [ a<sub>n</sub> cos(nx) + b<sub>n</sub> sin(nx) ]
+          </div>
+          <p class="muted small">
+            Coefficients <code>a&#8320;</code>, <code>a&#8345;</code>, and <code>b&#8345;</code> are computed directly
+            on the Python backend using discrete Riemann summation in <code>utils.py</code>.
+          </p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-kicker">LIVE BACKEND RECONSTRUCTION PREVIEW</div>
+          <h2>Grayscale Approximation Convergence</h2>
+          <div id="homePreviewGrid" class="preview-3">
+            <div class="img-tile">
+              <div class="img-frame"><img id="homeOrigImg" alt="Original sample" /></div>
+              <div class="img-caption">Original (128&times;128)</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="homeLowImg" alt="3-term Fourier reconstruction" /></div>
+              <div class="img-caption" id="homeLowCap">N = 3 Terms</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="homeHighImg" alt="20-term Fourier reconstruction" /></div>
+              <div class="img-caption" id="homeHighCap">N = 20 Terms</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="section-heading">Three Independent Fourier Series Applications</h2>
+      <div class="grid-3">
+        <article class="glass-card interactive-card">
+          <div class="badge">APPLICATION 1</div>
+          <h3>Image Pattern Approximation</h3>
+          <p class="muted">
+            Convert each image row into a 1-D intensity signal, compute sine &amp; cosine coefficients,
+            reconstruct row by row, inspect error heatmaps, and evaluate MSE, RMSE &amp; PSNR.
+          </p>
+          <button class="btn btn-primary full-width" data-jump="app1">Open Application 1</button>
+        </article>
+
+        <article class="glass-card interactive-card">
+          <div class="badge">APPLICATION 2</div>
+          <h3>Texture Pattern Analysis</h3>
+          <p class="muted">
+            Extract any horizontal row or vertical column as a periodic signal, visualize Fourier harmonics
+            (<code>a&#8345;</code>, <code>b&#8345;</code>), and inspect repeating texture variations.
+          </p>
+          <button class="btn btn-primary full-width" data-jump="app2">Open Application 2</button>
+        </article>
+
+        <article class="glass-card interactive-card">
+          <div class="badge">APPLICATION 3</div>
+          <h3>Image Enhancement</h3>
+          <p class="muted">
+            Compare low-order smoothing versus higher-order detail preservation across multiple Fourier
+            truncation levels and analyze the edge-smoothing trade-off.
+          </p>
+          <button class="btn btn-primary full-width" data-jump="app3">Open Application 3</button>
+        </article>
+      </div>
+
+      <div class="grid-3">
+        <div class="glass-card">
+          <h3>Project Objectives</h3>
+          <ul class="clean-list">
+            <li>Demonstrate 3 independent Fourier Series applications.</li>
+            <li>Compute coefficients strictly via numerical integration.</li>
+            <li>Quantify accuracy with MSE, RMSE, and PSNR.</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>Key Mathematical Concepts</h3>
+          <ul class="clean-list">
+            <li>Orthogonal sine &amp; cosine basis on <code>[-&pi;, &pi;)</code>.</li>
+            <li>DC intensity average <code>a&#8320;/2</code> &amp; harmonic pairs.</li>
+            <li>Convergence &amp; Gibbs ringing at sharp edges.</li>
+          </ul>
+        </div>
+        <div class="glass-card">
+          <h3>Technology Stack</h3>
+          <ul class="clean-list">
+            <li><strong>Backend:</strong> Python &amp; FastAPI</li>
+            <li><strong>Computation:</strong> NumPy &amp; Pillow (no FFT/OpenCV)</li>
+            <li><strong>Frontend:</strong> Responsive HTML5, CSS3 &amp; Canvas JS</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: APPLICATION 1 ==================== -->
+    <section id="page-app1" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">APPLICATION 1</div>
+          <h1>Image Pattern Approximation</h1>
+          <p class="muted">Reconstruct an entire grayscale image row by row using selected Fourier Series sine and cosine terms.</p>
+        </div>
+      </div>
+
+      <div class="glass-card control-panel">
+        <div class="grid-2">
+          <div>
+            <label class="field-label">1. Upload Image (PNG, JPG, BMP) or Pick a Sample</label>
+            <div class="dropzone" id="app1Dropzone">
+              <input type="file" id="app1File" accept="image/png,image/jpeg,image/bmp" hidden />
+              <p class="drop-title">Drag &amp; drop an image here, or <button type="button" class="link-btn" id="app1Browse">browse files</button></p>
+              <p class="drop-sub" id="app1FileStatus">Using built-in sample: Smooth Gradient &amp; Wave</p>
+            </div>
+            <div class="sample-strip" id="app1Samples"></div>
+          </div>
+
+          <div class="controls-stack">
+            <div class="control-row">
+              <label for="app1Preset" class="field-label">2. Fourier Term Preset</label>
+              <select id="app1Preset" class="input-control">
+                <option value="custom">Custom (Slider)</option>
+                <option value="5">Low Detail (5 terms)</option>
+                <option value="15" selected>Medium Detail (15 terms)</option>
+                <option value="30">High Detail (30 terms)</option>
+                <option value="max">Maximum Nyquist-Safe Terms</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="app1Terms" class="field-label">Number of Fourier Terms (N)</label>
+                <span class="pill" id="app1TermsVal">15</span>
+              </div>
+              <input type="range" id="app1Terms" min="0" max="63" value="15" />
+            </div>
+
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="app1RowIdx" class="field-label">Inspected Row Index</label>
+                <span class="pill" id="app1RowIdxVal">64</span>
+              </div>
+              <input type="range" id="app1RowIdx" min="0" max="127" value="64" />
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-primary" id="app1RunBtn">Run Approximation</button>
+              <button class="btn btn-ghost" id="app1ResetBtn">Clear / Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="meta-bar" id="app1MetaBar">
+          <div class="meta-chip"><span>Width:</span> <strong id="app1Width">128 px</strong></div>
+          <div class="meta-chip"><span>Height:</span> <strong id="app1Height">128 px</strong></div>
+          <div class="meta-chip"><span>Total Pixels:</span> <strong id="app1Pixels">16,384</strong></div>
+          <div class="meta-chip"><span>Mean Intensity:</span> <strong id="app1Mean">-</strong></div>
+        </div>
+      </div>
+
+      <div id="app1Loading" class="loading-bar hidden">
+        <span class="spinner"></span> Computing row-by-row Fourier Series coefficients via numerical integration...
+      </div>
+
+      <div id="app1Results" class="results-section hidden">
+        <div class="metrics-grid">
+          <div class="metric-card"><span>Mean Squared Error (MSE)</span><strong id="app1Mse">-</strong></div>
+          <div class="metric-card"><span>Root Mean Squared Error (RMSE)</span><strong id="app1Rmse">-</strong></div>
+          <div class="metric-card"><span>Peak Signal-to-Noise Ratio (PSNR)</span><strong id="app1Psnr">-</strong></div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Side-by-Side Image Reconstruction</h2>
+          <div class="preview-3">
+            <div class="img-tile">
+              <div class="img-frame"><img id="app1OrigImg" alt="Original grayscale image" /></div>
+              <div class="img-caption">Original Grayscale Image</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="app1ReconImg" alt="Reconstructed image" /></div>
+              <div class="img-caption" id="app1ReconCap">Reconstructed Image</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="app1ErrImg" alt="Absolute pixel error map" /></div>
+              <div class="img-caption">Absolute Error |Original &minus; Approx|</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="chart-head">
+              <h3>Fourier Coefficients (Row <span id="app1ChartRow">64</span>)</h3>
+              <button class="btn btn-sm btn-ghost" id="app1DlCoeffChart">Download PNG</button>
+            </div>
+            <canvas id="app1CoeffCanvas" width="640" height="280"></canvas>
+          </div>
+          <div class="glass-card">
+            <div class="chart-head">
+              <h3>Approximation Error vs Fourier Terms</h3>
+              <button class="btn btn-sm btn-ghost" id="app1DlErrChart">Download PNG</button>
+            </div>
+            <canvas id="app1ErrCanvas" width="640" height="280"></canvas>
+          </div>
+        </div>
+
+        <div class="download-row">
+          <button class="btn btn-primary" id="app1DlImg">Download Reconstructed Image (PNG)</button>
+          <button class="btn btn-secondary" id="app1DlCsv">Download Metrics &amp; Coefficients (CSV)</button>
+        </div>
+
+        <div class="glass-card info-note">
+          <h3>Mathematical Conclusion</h3>
+          <p class="muted">
+            Increasing the number of Fourier terms <code>N</code> adds higher-frequency cosine and sine harmonics
+            to each row's expansion, systematically lowering MSE and RMSE while sharpening edges and restoring spatial structure.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: APPLICATION 2 ==================== -->
+    <section id="page-app2" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">APPLICATION 2</div>
+          <h1>Texture Pattern Analysis</h1>
+          <p class="muted">Extract a single row or column as a 1-D periodic intensity signal and inspect how Fourier terms encode texture patterns.</p>
+        </div>
+      </div>
+
+      <div class="notice-banner">
+        <strong>Mathematical Scope Note:</strong> This module is a mathematical signal visualization and harmonic decomposition tool,
+        <strong>not</strong> an automatic defect detection system.
+      </div>
+
+      <div class="glass-card control-panel">
+        <div class="grid-2">
+          <div>
+            <label class="field-label">1. Upload Texture Image or Pick a Sample</label>
+            <div class="dropzone" id="app2Dropzone">
+              <input type="file" id="app2File" accept="image/png,image/jpeg,image/bmp" hidden />
+              <p class="drop-title">Drag &amp; drop a texture image, or <button type="button" class="link-btn" id="app2Browse">browse files</button></p>
+              <p class="drop-sub" id="app2FileStatus">Using built-in sample: Periodic Stripes Texture</p>
+            </div>
+            <div class="sample-strip" id="app2Samples"></div>
+          </div>
+
+          <div class="controls-stack">
+            <div class="control-row">
+              <label for="app2Orient" class="field-label">2. Signal Extraction Orientation</label>
+              <select id="app2Orient" class="input-control">
+                <option value="row" selected>Row (Horizontal Slice)</option>
+                <option value="column">Column (Vertical Slice)</option>
+              </select>
+            </div>
+
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="app2Idx" class="field-label">Slice Index</label>
+                <span class="pill" id="app2IdxVal">64</span>
+              </div>
+              <input type="range" id="app2Idx" min="0" max="127" value="64" />
+            </div>
+
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="app2Terms" class="field-label">Number of Fourier Terms (N)</label>
+                <span class="pill" id="app2TermsVal">15</span>
+              </div>
+              <input type="range" id="app2Terms" min="0" max="63" value="15" />
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-primary" id="app2RunBtn">Analyze Texture Signal</button>
+              <button class="btn btn-ghost" id="app2ResetBtn">Clear / Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="app2Loading" class="loading-bar hidden">
+        <span class="spinner"></span> Computing 1-D Fourier Series coefficients and reconstructing texture signal...
+      </div>
+
+      <div id="app2Results" class="results-section hidden">
+        <div class="metrics-grid metrics-4">
+          <div class="metric-card"><span>Signal MSE</span><strong id="app2Mse">-</strong></div>
+          <div class="metric-card"><span>Signal RMSE</span><strong id="app2Rmse">-</strong></div>
+          <div class="metric-card"><span>Max Absolute Error</span><strong id="app2MaxErr">-</strong></div>
+          <div class="metric-card"><span>DC Mean (a&#8320; / 2)</span><strong id="app2Dc">-</strong></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <h3>Original Texture Image</h3>
+            <div class="img-frame center-img"><img id="app2TexImg" alt="Texture image preview" /></div>
+          </div>
+          <div class="glass-card">
+            <div class="chart-head">
+              <h3>Combined Original vs Reconstructed Signal</h3>
+              <button class="btn btn-sm btn-ghost" id="app2DlCombChart">Download PNG</button>
+            </div>
+            <canvas id="app2CombCanvas" width="640" height="290"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="chart-head">
+              <h3>Original 1-D Intensity Signal</h3>
+              <button class="btn btn-sm btn-ghost" id="app2DlOrigChart">Download PNG</button>
+            </div>
+            <canvas id="app2OrigCanvas" width="640" height="260"></canvas>
+          </div>
+          <div class="glass-card">
+            <div class="chart-head">
+              <h3>Fourier Reconstructed Signal</h3>
+              <button class="btn btn-sm btn-ghost" id="app2DlReconChart">Download PNG</button>
+            </div>
+            <canvas id="app2ReconCanvas" width="640" height="260"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="chart-head">
+            <h3>Fourier Coefficients Spectrum (a<sub>n</sub> Cosine &amp; b<sub>n</sub> Sine)</h3>
+            <button class="btn btn-sm btn-ghost" id="app2DlCoefChart">Download PNG</button>
+          </div>
+          <canvas id="app2CoefCanvas" width="1100" height="300"></canvas>
+        </div>
+
+        <div class="glass-card info-note">
+          <h3>Texture Pattern Observations</h3>
+          <p id="app2ObsText" class="muted"></p>
+          <p class="muted small">
+            Periodic texture ridges or stripes concentrate energy into specific harmonic indices <code>n</code>
+            in <code>a&#8345;</code> and <code>b&#8345;</code>. Low-order terms describe broad shading while higher-order
+            terms capture fine intensity transitions. This demonstrates mathematical periodic decomposition, not automated defect detection.
+          </p>
+        </div>
+
+        <div class="download-row">
+          <button class="btn btn-secondary" id="app2DlCsv">Download Signal &amp; Coefficients (CSV)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: APPLICATION 3 ==================== -->
+    <section id="page-app3" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">APPLICATION 3</div>
+          <h1>Image Enhancement Using Fourier Series</h1>
+          <p class="muted">Examine how keeping low-order terms smooths intensity variations while higher-order terms preserve edges and fine details.</p>
+        </div>
+      </div>
+
+      <div class="glass-card control-panel">
+        <div class="grid-2">
+          <div>
+            <label class="field-label">1. Upload Image or Pick a Sample</label>
+            <div class="dropzone" id="app3Dropzone">
+              <input type="file" id="app3File" accept="image/png,image/jpeg,image/bmp" hidden />
+              <p class="drop-title">Drag &amp; drop an image, or <button type="button" class="link-btn" id="app3Browse">browse files</button></p>
+              <p class="drop-sub" id="app3FileStatus">Using built-in sample: Geometric Checkerboard</p>
+            </div>
+            <div class="sample-strip" id="app3Samples"></div>
+          </div>
+
+          <div class="controls-stack">
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="app3Terms" class="field-label">Selected Fourier Terms per Row (N)</label>
+                <span class="pill" id="app3TermsVal">18</span>
+              </div>
+              <input type="range" id="app3Terms" min="0" max="63" value="18" />
+            </div>
+
+            <div class="btn-group">
+              <button class="btn btn-primary" id="app3RunBtn">Run Enhancement Comparison</button>
+              <button class="btn btn-ghost" id="app3ResetBtn">Clear / Reset</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="app3Loading" class="loading-bar hidden">
+        <span class="spinner"></span> Computing multi-level Fourier reconstructions (Low, Selected, High terms)...
+      </div>
+
+      <div id="app3Results" class="results-section hidden">
+        <div class="metrics-grid">
+          <div class="metric-card"><span>Selected MSE</span><strong id="app3Mse">-</strong></div>
+          <div class="metric-card"><span>Selected RMSE</span><strong id="app3Rmse">-</strong></div>
+          <div class="metric-card"><span>Selected PSNR</span><strong id="app3Psnr">-</strong></div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Original vs Selected Fourier Reconstruction</h2>
+          <div class="grid-2">
+            <div class="img-tile">
+              <div class="img-frame"><img id="app3OrigImg" alt="Original image" /></div>
+              <div class="img-caption">Original Image</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="app3SelImg" alt="Enhanced Fourier image" /></div>
+              <div class="img-caption" id="app3SelCap">Fourier Filtered</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h2>Multi-Level Smoothness vs Fine-Detail Comparison</h2>
+          <div class="preview-3">
+            <div class="img-tile">
+              <div class="img-frame"><img id="app3LowImg" alt="Low order reconstruction" /></div>
+              <div class="img-caption" id="app3LowCap">Low Order</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="app3MidImg" alt="Selected order reconstruction" /></div>
+              <div class="img-caption" id="app3MidCap">Selected Order</div>
+            </div>
+            <div class="img-tile">
+              <div class="img-frame"><img id="app3HighImg" alt="Higher order reconstruction" /></div>
+              <div class="img-caption" id="app3HighCap">Higher Order</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="download-row">
+          <button class="btn btn-primary" id="app3DlImg">Download Reconstructed Image (PNG)</button>
+          <button class="btn btn-secondary" id="app3DlCsv">Download Multi-Level Metrics (CSV)</button>
+        </div>
+
+        <div class="glass-card info-note">
+          <h3>Smoothness vs Fine-Detail Trade-Off</h3>
+          <ul class="clean-list">
+            <li><strong>Low-order terms (small N):</strong> Retain broad brightness regions and suppress rapid pixel-to-pixel fluctuations, producing a smoother image.</li>
+            <li><strong>Higher-order terms (large N):</strong> Restore sharp edges, boundaries, and fine surface details.</li>
+            <li><strong>Important Caveat:</strong> Truncating Fourier Series does not always improve visual quality — discarding higher-order terms blurs fine edges and can create Gibbs ringing oscillations near sharp contrast steps.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: MATHEMATICAL THEORY ==================== -->
+    <section id="page-theory" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">MATHEMATICAL FOUNDATION</div>
+          <h1>Classical Fourier Series Theory</h1>
+          <p class="muted">Trigonometric expansion, numerical integration of coefficients, and interactive 1-D convergence demonstration.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h2>Fourier Series Expansion Formula</h2>
+        <div class="math-box" data-latex="f(x) = \frac{a_0}{2} + \sum_{n=1}^{\infty} \left[ a_n \cos(nx) + b_n \sin(nx) \right]">
+          f(x) = a&#8320;/2 + &Sigma;<sub>n=1..&infin;</sub> [ a<sub>n</sub> cos(nx) + b<sub>n</sub> sin(nx) ]
+        </div>
+        <div class="grid-3">
+          <div class="sub-card">
+            <h3>DC Term (a&#8320;)</h3>
+            <div class="math-box small" data-latex="a_0 = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\,dx">a&#8320; = (1/&pi;) &int;<sub>-&pi;</sub><sup>&pi;</sup> f(x) dx</div>
+          </div>
+          <div class="sub-card">
+            <h3>Cosine Coefficients (a&#8345;)</h3>
+            <div class="math-box small" data-latex="a_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\cos(nx)\,dx">a<sub>n</sub> = (1/&pi;) &int;<sub>-&pi;</sub><sup>&pi;</sup> f(x) cos(nx) dx</div>
+          </div>
+          <div class="sub-card">
+            <h3>Sine Coefficients (b&#8345;)</h3>
+            <div class="math-box small" data-latex="b_n = \frac{1}{\pi}\int_{-\pi}^{\pi} f(x)\sin(nx)\,dx">b<sub>n</sub> = (1/&pi;) &int;<sub>-&pi;</sub><sup>&pi;</sup> f(x) sin(nx) dx</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <h2>Interactive 1-D Convergence Demonstration</h2>
+        <div class="grid-3">
+          <div class="control-row">
+            <label for="theoryWave" class="field-label">Test Waveform</label>
+            <select id="theoryWave" class="input-control">
+              <option value="square" selected>Square Wave</option>
+              <option value="sawtooth">Sawtooth Wave</option>
+              <option value="composite">Composite Sine + Cosine</option>
+              <option value="pulse">Step Pulse</option>
+            </select>
+          </div>
+          <div class="control-row">
+            <div class="slider-header">
+              <label for="theoryLen" class="field-label">Sample Points (M)</label>
+              <span class="pill" id="theoryLenVal">120</span>
+            </div>
+            <input type="range" id="theoryLen" min="40" max="200" step="20" value="120" />
+          </div>
+          <div class="control-row">
+            <div class="slider-header">
+              <label for="theoryTerms" class="field-label">Fourier Terms (N)</label>
+              <span class="pill" id="theoryTermsVal">7</span>
+            </div>
+            <input type="range" id="theoryTerms" min="0" max="50" value="7" />
+          </div>
+        </div>
+        <div class="metrics-grid metrics-2">
+          <div class="metric-card"><span>Approximation MSE</span><strong id="theoryMse">-</strong></div>
+          <div class="metric-card"><span>DC Component (a&#8320; / 2)</span><strong id="theoryDc">-</strong></div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div>
+            <h3>Signal Convergence Plot</h3>
+            <canvas id="theorySigCanvas" width="640" height="280"></canvas>
+          </div>
+          <div>
+            <h3>Harmonic Coefficients (a<sub>n</sub>, b<sub>n</sub>)</h3>
+            <canvas id="theoryCoefCanvas" width="640" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: HOW IT WORKS ==================== -->
+    <section id="page-how" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">COMPUTATIONAL PIPELINE</div>
+          <h1>How It Works</h1>
+          <p class="muted">End-to-end mathematical workflow executed in Python without FFT, DFT, DCT, OpenCV, or ML.</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="glass-card">
+          <h3>1. Image Ingestion &amp; Grayscale Conversion</h3>
+          <p class="muted">Uploaded PNG/JPG/BMP images or built-in mathematical samples are decoded with Pillow into a 2-D uint8 grayscale intensity array (0–255).</p>
+        </div>
+        <div class="glass-card">
+          <h3>2. Periodic Domain Mapping</h3>
+          <p class="muted">Each 1-D pixel row or column of length <code>M</code> is mapped onto uniformly spaced points <code>x&#8342; = -&pi; + 2&pi;k/M</code> over <code>[-&pi;, &pi;)</code>.</p>
+        </div>
+        <div class="glass-card">
+          <h3>3. Direct Numerical Integration</h3>
+          <p class="muted">Coefficients <code>a&#8320;</code>, <code>a&#8345;</code>, and <code>b&#8345;</code> are evaluated directly via discrete Riemann summation in <code>utils.py</code>.</p>
+        </div>
+        <div class="glass-card">
+          <h3>4. Partial-Sum Reconstruction &amp; Metrics</h3>
+          <p class="muted">The truncated trigonometric series reconstructs pixel intensities, and accuracy is quantified using MSE, RMSE, and PSNR.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE: ABOUT & HISTORY ==================== -->
+    <section id="page-about" class="page">
+      <div class="page-header">
+        <div>
+          <div class="badge">PROJECT OVERVIEW &amp; LOGS</div>
+          <h1>About Project &amp; Session History</h1>
+          <p class="muted">Academic compliance verification and session analysis log.</p>
+        </div>
+      </div>
+      <div class="glass-card">
+        <h3>Strict Methodological Compliance</h3>
+        <ul class="clean-list">
+          <li>Exclusively uses classical trigonometric Fourier Series (<code>a&#8320;</code>, <code>a&#8345;</code>, <code>b&#8345;</code>) computed via numerical integration.</li>
+          <li>Strictly excludes FFT, Fast Fourier Transform, DFT, DCT, OpenCV, Machine Learning, and Deep Learning.</li>
+          <li>Powered by Python, FastAPI, NumPy, Pillow, and responsive HTML5/CSS3/JavaScript for Vercel serverless deployment.</li>
+        </ul>
+      </div>
+
+      <div class="glass-card">
+        <div class="chart-head">
+          <h3>Current Session Analysis History</h3>
+          <div class="btn-group">
+            <button class="btn btn-sm btn-secondary" id="dlHistoryCsv">Download History CSV</button>
+            <button class="btn btn-sm btn-ghost" id="clearHistoryBtn">Clear History</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Application</th>
+                <th>Image</th>
+                <th>Terms (N)</th>
+                <th>MSE</th>
+                <th>RMSE</th>
+              </tr>
+            </thead>
+            <tbody id="historyBody">
+              <tr><td colspan="6" class="muted center-cell">No analyses run yet in this session.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    &copy; 2026 Image Pattern Analysis Using Fourier Series Approximation &mdash; Classical Numerical Fourier Series (FastAPI + NumPy + Pillow)
+  </footer>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
